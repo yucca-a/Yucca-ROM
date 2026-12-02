@@ -1,0 +1,32 @@
+name: 验证构建入口
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'yucca-a/Yucca-ROM'
+    runs-on: ubuntu-24.04
+    env:
+      CORE_READ_TOKEN: ${{ secrets.CORE_READ_TOKEN }}
+      SAMSUNG_OTA_PRIVATE_KEY: ${{ secrets.SAMSUNG_OTA_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - name: 验证核心、资源与签名配置
+        run: python3 .engine/ci/runner.py verify
+      - name: 加密诊断
+        if: failure()
+        run: python3 .engine/ci/runner.py diagnostics
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: diagnostics-${{ github.job }}-core
+          path: ${{ runner.temp }}/encrypted-diagnostics/*.p7m
+          if-no-files-found: ignore
+          retention-days: 1

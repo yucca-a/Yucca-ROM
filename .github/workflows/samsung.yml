@@ -1,0 +1,200 @@
+name: 三星 ROM
+run-name: 三星 · ${{ inputs.target }} · ${{ inputs.keep_encryption && '加密Data' || '解密Data' }}
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Galaxy 系列或单一机型
+        type: choice
+        options:
+          - s23
+          - s23/dm1q
+          - s23/dm2q
+          - s23/dm3q
+          - s24
+          - s24/e1q
+          - s24/e2q
+          - s24/e3q
+          - s25
+          - s25/pa1q
+          - s25/pa2q
+          - s25/pa3q
+      system_format:
+        description: system、product、vendor 的格式（Official 跟随官方）
+        type: choice
+        default: Official
+        options: [Official, Ext4, F2FS]
+      debloat:
+        description: 精简应用
+        type: boolean
+        default: true
+      keep_encryption:
+        description: 加密Data
+        type: boolean
+        default: true
+      inject_apks:
+        description: 注入预置 APK
+        type: boolean
+        default: false
+      patch_ksu:
+        description: 修补 KernelSU (LKM)
+        type: boolean
+        default: true
+      s23_port:
+        description: S23 系列国行移植与定制 Recovery（需已审核的机型适配）
+        type: boolean
+        default: true
+      yucca_settings:
+        description: 注入 YuccaSettings
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  FAMILY: samsung
+  BUILD_INPUTS: ${{ toJSON(inputs) }}
+jobs:
+  select:
+    if: github.repository == 'yucca-a/Yucca-ROM'
+    runs-on: ubuntu-24.04
+    outputs:
+      devices: ${{ steps.select.outputs.devices }}
+      kernel_repo: ${{ steps.select.outputs.kernel_repo }}
+      kernel_tag: ${{ steps.select.outputs.kernel_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - id: select
+        name: 选择机型与版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .engine/ci/runner.py select
+      - name: 加密诊断
+        if: failure()
+        run: python3 .engine/ci/runner.py diagnostics
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: diagnostics-${{ github.job }}-${{ matrix.device }}
+          path: ${{ runner.temp }}/encrypted-diagnostics/*.p7m
+          if-no-files-found: ignore
+          retention-days: 1
+  build:
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.select.outputs.devices) }}
+    name: 构建 ${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      DEVICE: ${{ matrix.device }}
+      KERNEL_REPO: ${{ needs.select.outputs.kernel_repo }}
+      KERNEL_TAG: ${{ needs.select.outputs.kernel_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - name: 准备构建环境
+        run: python3 .engine/ci/runner.py prepare
+      - name: 获取固件与资源
+        env:
+          CORE_READ_TOKEN: ${{ secrets.CORE_READ_TOKEN }}
+        run: python3 .engine/ci/runner.py firmware
+      - name: 构建 ROM
+        env:
+          CORE_READ_TOKEN: ${{ secrets.CORE_READ_TOKEN }}
+          SAMSUNG_OTA_PRIVATE_KEY: ${{ secrets.SAMSUNG_OTA_PRIVATE_KEY }}
+        run: python3 .engine/ci/runner.py build
+      - name: 校验并整理成品
+        run: python3 .engine/ci/runner.py stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rom-${{ matrix.device }}
+          path: |
+            ${{ runner.temp }}/rom-release/*.zip
+            ${{ runner.temp }}/rom-release/build.json
+          compression-level: 0
+          overwrite: true
+          retention-days: 1
+          if-no-files-found: error
+      - name: 加密诊断
+        if: failure()
+        run: python3 .engine/ci/runner.py diagnostics
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: diagnostics-${{ github.job }}-${{ matrix.device }}
+          path: ${{ runner.temp }}/encrypted-diagnostics/*.p7m
+          if-no-files-found: ignore
+          retention-days: 1
+  release:
+    needs: [select, build]
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.build.result != 'skipped' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.select.outputs.devices) }}
+    name: 发布 ${{ matrix.device }}
+    concurrency:
+      group: rom-release-${{ matrix.device }}
+      queue: max
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      DEVICE: ${{ matrix.device }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: staged
+        name: 检查成品
+        run: |
+          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f "name=rom-$DEVICE" --jq .total_count)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: steps.staged.outputs.count != '0'
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.staged.outputs.count != '0'
+        with:
+          name: rom-${{ matrix.device }}
+          path: ${{ runner.temp }}/rom-release
+      - name: 发布到 Releases
+        if: steps.staged.outputs.count != '0'
+        run: python3 .engine/ci/runner.py publish
+      - name: 加密诊断
+        if: failure()
+        run: python3 .engine/ci/runner.py diagnostics
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: diagnostics-${{ github.job }}-${{ matrix.device }}
+          path: ${{ runner.temp }}/encrypted-diagnostics/*.p7m
+          if-no-files-found: ignore
+          retention-days: 1
