@@ -14,12 +14,54 @@ on:
         description: Optional existing run ID to repack ONLY Audio Eraser files (~20 MB) in 30s
         type: string
         default: ""
+      build_shim_for_run_id:
+        description: Optional slim run ID to compile libve_audiotrack_shim.so + patch libveframework (~1.8 MB)
+        type: string
+        default: ""
 permissions:
   contents: read
   actions: read
 jobs:
+  build_shim:
+    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.build_shim_for_run_id != ''
+    name: Build AudioTrack Shim & Patch libveframework
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Download slim artifact from run ${{ inputs.build_shim_for_run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.build_shim_for_run_id }}
+          github-token: ${{ github.token }}
+          name: ${{ inputs.device || 'pa3q' }}-audio-eraser-slim
+          path: work/slim
+      - name: Compile libve_audiotrack_shim.so and patch libveframework
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq patchelf
+          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | tail -n 1)}}"
+          CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang++"
+          mkdir -p work/out
+          tar -xJf work/slim/${{ inputs.device || 'pa3q' }}-audio-eraser-slim.tar.xz -C work/out --strip-components=3 \
+            files/system/lib64/libveframework.videoeditor.samsung.so
+          "$CC" -std=c++17 -O2 -fPIC -shared \
+            -fvisibility=hidden -fno-exceptions -fno-rtti \
+            -static-libstdc++ -Wl,--exclude-libs,ALL -Wl,-z,defs \
+            -Wl,-z,max-page-size=16384 -Wl,-soname,libve_audiotrack_shim.so \
+            .github/scripts/ve_audiotrack_shim.cpp \
+            -llog -ldl -o work/out/libve_audiotrack_shim.so
+          patchelf --page-size 16384 --add-needed libve_audiotrack_shim.so work/out/libveframework.videoeditor.samsung.so
+          readelf -d work/out/libveframework.videoeditor.samsung.so | grep NEEDED | head -n 10
+          ls -lh work/out/
+      - name: Upload patched libveframework + shim
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: veframework-patched
+          path: work/out/
+          retention-days: 7
+
   slim:
-    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id != ''
+    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id != '' && inputs.build_shim_for_run_id == ''
     name: Slim Audio Eraser Bundle (from run ${{ inputs.slim_from_run_id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -68,7 +110,7 @@ jobs:
           retention-days: 7
 
   extract:
-    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id == ''
+    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id == '' && inputs.build_shim_for_run_id == ''
     name: Extract Audio Eraser (${{ inputs.device || 'pa3q' }} / ${{ inputs.region || 'CHC' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 90
