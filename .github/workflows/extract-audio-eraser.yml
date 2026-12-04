@@ -10,11 +10,65 @@ on:
         description: Firmware region (e.g. CHC or TGY)
         type: string
         default: CHC
+      slim_from_run_id:
+        description: Optional existing run ID to repack ONLY Audio Eraser files (~20 MB) in 30s
+        type: string
+        default: ""
 permissions:
   contents: read
+  actions: read
 jobs:
+  slim:
+    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id != ''
+    name: Slim Audio Eraser Bundle (from run ${{ inputs.slim_from_run_id }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download full artifact from run ${{ inputs.slim_from_run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.slim_from_run_id }}
+          github-token: ${{ github.token }}
+          name: ${{ inputs.device || 'pa3q' }}-audio-eraser
+          path: work/full
+      - name: Repack minimal Audio Eraser bundle
+        run: |
+          mkdir -p work/extracted work/slim
+          tar -xzf work/full/${{ inputs.device || 'pa3q' }}-audio-eraser.tar.gz -C work/extracted \
+            info \
+            files/system/etc/mss_v0.23.0_VMWO_2_fp32.sorione \
+            files/system/etc/public.libraries-audio.samsung.txt \
+            files/system/lib64/libveframework.videoeditor.samsung.so \
+            files/system/lib64/libmultisourceseparator.so \
+            files/system/lib64/libmultisourceseparator.audio.samsung.so \
+            files/system/lib64/lib_sag_ai_sound_sep_v1.00.so \
+            files/system/lib64/lib_sag_ai_sound_sep_v2.00.so \
+            files/system/lib64/libsbs.so \
+            files/system/lib64/libmediacontextanalyzer.so \
+            files/system/lib64/libtensorflowlite.audio.samsung.so \
+            files/system/lib64/libtensorflowlite_gpu_delegate.so \
+            files/system/lib64/vintf-codecsolution-V2-cpp.so \
+            files/system/lib64/libvideo-highlight-arm64-v8a.so \
+            files/system/lib64/liblogProcessingEngine.so
+          # Record DT_NEEDED for every bundled .so so we can verify 0 missing deps on S23U
+          {
+            for so in work/extracted/files/system/lib64/*.so; do
+              echo "=== $(basename "$so") ==="
+              readelf -d "$so" | grep NEEDED || true
+            done
+          } > work/extracted/info/slim_dt_needed.txt
+          cat work/extracted/info/slim_dt_needed.txt
+          tar -cJf work/slim/${{ inputs.device || 'pa3q' }}-audio-eraser-slim.tar.xz -C work/extracted info files
+          ls -lh work/slim/${{ inputs.device || 'pa3q' }}-audio-eraser-slim.tar.xz
+      - name: Upload slim Audio Eraser bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.device || 'pa3q' }}-audio-eraser-slim
+          path: work/slim/${{ inputs.device || 'pa3q' }}-audio-eraser-slim.tar.xz
+          retention-days: 7
+
   extract:
-    if: github.repository == 'yucca-a/Yucca-ROM'
+    if: github.repository == 'yucca-a/Yucca-ROM' && inputs.slim_from_run_id == ''
     name: Extract Audio Eraser (${{ inputs.device || 'pa3q' }} / ${{ inputs.region || 'CHC' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 90
