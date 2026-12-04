@@ -219,27 +219,23 @@ def extract_bundle(core_root: Path, stock_zip: Path, model: str, device: str, ou
                         add_path(selected, rel_so, src_so)
                         queue.append(src_so)
 
-            for p_name in PARTITIONS:
-                root = part_root(mounts, p_name)
-                if not root:
-                    continue
-                etc_dir = root / "etc"
-                if not etc_dir.is_dir():
-                    continue
+            # Only scan system/etc for Audio Eraser models & configs (skip giant vendor camera/midas models)
+            etc_dir = sys_root / "etc"
+            if etc_dir.is_dir():
+                for fixed_etc in ("fastScanner.tflite", "public.libraries-audio.samsung.txt"):
+                    fe = etc_dir / fixed_etc
+                    if fe.is_file() and not fe.is_symlink():
+                        add_path(selected, f"system/etc/{fixed_etc}", fe)
+                        all_candidates.append(f"system/etc/{fixed_etc}")
                 for entry in etc_dir.iterdir():
                     if entry.is_symlink():
                         continue
-                    if ETC_NAME_RE.search(entry.name):
-                        add_path(selected, f"{p_name}/etc/{entry.name}", entry)
-                        all_candidates.append(f"{p_name}/etc/{entry.name}")
-                for model_file in etc_dir.rglob("*"):
-                    if model_file.is_file() and not model_file.is_symlink() and model_file.suffix.lower() in MODEL_EXTS:
-                        rel_m = f"{p_name}/etc/{model_file.relative_to(etc_dir).as_posix()}"
-                        all_candidates.append(rel_m)
-                        if re.search(r"audio|sound|eraser|sep|mss|multisource|voice|noise|ve", rel_m, re.I):
-                            add_path(selected, rel_m, model_file)
+                    if ETC_NAME_RE.search(entry.name) or entry.name.endswith(".sorione"):
+                        add_path(selected, f"system/etc/{entry.name}", entry)
+                        all_candidates.append(f"system/etc/{entry.name}")
 
-            for p_name in PARTITIONS:
+            # Skip bundling large unrelated APKs (VideoEditorLite/SoundAlive already match on S23U One UI 8.5)
+            for p_name in ("system",):
                 root = part_root(mounts, p_name)
                 if not root:
                     continue
@@ -249,7 +245,6 @@ def extract_bundle(core_root: Path, stock_zip: Path, model: str, device: str, ou
                         continue
                     for entry in adir.iterdir():
                         if entry.is_dir() and APK_DIR_RE.search(entry.name):
-                            add_path(selected, f"{p_name}/{app_dir_name}/{entry.name}", entry)
                             all_candidates.append(f"{p_name}/{app_dir_name}/{entry.name}")
 
             (info_dir / "all_candidates.txt").write_text("\n".join(sorted(set(all_candidates))) + "\n")
