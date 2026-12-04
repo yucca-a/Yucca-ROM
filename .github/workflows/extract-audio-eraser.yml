@@ -62,7 +62,7 @@ jobs:
             unshare --mount --propagation private \
             python3 .github/scripts/extract_audio_eraser.py \
             --core-root "$PWD/.engine" \
-            --zip "$STOCK" --model "$MODEL" --device "$DEVICE" \
+            --zip ".engine/$STOCK" --model "$MODEL" --device "$DEVICE" \
             --out "$RUNNER_TEMP/out/${DEVICE}-audio-eraser.tar.gz" \
             --delete-stock-after-extract
       - name: Upload Audio Eraser bundle
