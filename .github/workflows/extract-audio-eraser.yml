@@ -1,0 +1,73 @@
+name: Extract Samsung Audio Eraser Components
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Source device codename (e.g. pa3q for S25 Ultra, e3q for S24 Ultra)
+        type: string
+        default: pa3q
+      region:
+        description: Firmware region (e.g. CHC or TGY)
+        type: string
+        default: CHC
+permissions:
+  contents: read
+jobs:
+  extract:
+    if: github.repository == 'yucca-a/Yucca-ROM'
+    name: Extract Audio Eraser (${{ inputs.device || 'pa3q' }} / ${{ inputs.region || 'CHC' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BRAND: Samsung
+      DEVICE: ${{ inputs.device || 'pa3q' }}
+      FIRMWARE_REGION: ${{ inputs.region || 'CHC' }}
+    steps:
+      - uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF || 'main' }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - name: Setup tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          bash .engine/builder/setup.sh "$RUNNER_TEMP/tools" Samsung
+      - id: stock
+        name: Download stock firmware
+        working-directory: .engine
+        run: |
+          export PATH="$RUNNER_TEMP/tools/venv/bin:$RUNNER_TEMP/tools:$PATH"
+          bash .github/scripts/download_stock.sh
+      - name: Extract Audio Eraser bundle from super.img
+        env:
+          STOCK: ${{ steps.stock.outputs.file }}
+        run: |
+          source ".engine/profiles/Samsung/CONFIGS/$DEVICE.conf"
+          mkdir -p "$RUNNER_TEMP/out"
+          sudo env "PATH=$RUNNER_TEMP/tools:/usr/sbin:/usr/bin:/sbin:/bin" \
+            "ROM_WORK_DIR=$RUNNER_TEMP" \
+            "GITHUB_STEP_SUMMARY=$GITHUB_STEP_SUMMARY" \
+            unshare --mount --propagation private \
+            python3 .github/scripts/extract_audio_eraser.py \
+            --core-root "$PWD/.engine" \
+            --zip "$STOCK" --model "$MODEL" --device "$DEVICE" \
+            --out "$RUNNER_TEMP/out/${DEVICE}-audio-eraser.tar.gz" \
+            --delete-stock-after-extract
+      - name: Upload Audio Eraser bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.device || 'pa3q' }}-audio-eraser
+          path: ${{ runner.temp }}/out/${{ inputs.device || 'pa3q' }}-audio-eraser.tar.gz
+          retention-days: 7
