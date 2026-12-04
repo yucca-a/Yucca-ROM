@@ -71,4 +71,22 @@ void _ZN7android10AudioTrackC1E19audio_stream_type_tj14audio_format_t20audio_cha
        selectedDeviceId, kEmptyStdString);
 }
 
+__attribute__((visibility("default")))
+int32_t _ZN7android10MppWrapper28renderAndReleaseOutputBufferEillRKNS_2spINS_8AMessageEEE(
+    void* self, int32_t index, int64_t renderTimeNs, int64_t a3, const void* msg) {
+    using TargetMppFn = int32_t (*)(void*, int32_t, int64_t, int64_t, const void*, bool);
+    constexpr const char* kMppSym =
+        "_ZN7android10MppWrapper28renderAndReleaseOutputBufferEillRKNS_2spINS_8AMessageEEEb";
+    static TargetMppFn fn = reinterpret_cast<TargetMppFn>(dlsym(RTLD_DEFAULT, kMppSym));
+    if (!fn) {
+        void* h = dlopen("libmppclient.so", RTLD_NOW | RTLD_GLOBAL);
+        if (h) fn = reinterpret_cast<TargetMppFn>(dlsym(h, kMppSym));
+    }
+    if (!fn) {
+        __android_log_print(ANDROID_LOG_ERROR, "VeAudioShim", "Missing target MppWrapper::renderAndReleaseOutputBuffer");
+        return -38;  // -ENOSYS
+    }
+    return fn(self, index, renderTimeNs, a3, msg, false);
+}
+
 }  // extern "C"

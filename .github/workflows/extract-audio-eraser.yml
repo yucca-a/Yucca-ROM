@@ -53,11 +53,11 @@ jobs:
           patchelf --page-size 16384 --add-needed libve_audiotrack_shim.so work/out/libveframework.videoeditor.samsung.so
           readelf -d work/out/libveframework.videoeditor.samsung.so | grep NEEDED | head -n 10
           ls -lh work/out/
-      - name: Upload patched libveframework + shim
+      - name: Upload shim
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: veframework-patched
-          path: work/out/
+          name: veframework-shim-only
+          path: work/out/libve_audiotrack_shim.so
           retention-days: 7
 
   slim:
