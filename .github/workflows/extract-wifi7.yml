@@ -1,0 +1,73 @@
+name: Extract Samsung S24U Wi-Fi 7 Components
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Source device codename (e3q for S24 Ultra WCN7850 kiwi_v2)
+        type: string
+        default: e3q
+      region:
+        description: Firmware region (CHC or TGY)
+        type: string
+        default: CHC
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    if: github.repository == 'yucca-a/Yucca-ROM'
+    name: Extract Wi-Fi 7 (${{ inputs.device || 'e3q' }} / ${{ inputs.region || 'CHC' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BRAND: Samsung
+      DEVICE: ${{ inputs.device || 'e3q' }}
+      FIRMWARE_REGION: ${{ inputs.region || 'CHC' }}
+    steps:
+      - uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: yucca-a/Yucca-ROM-Core
+          ref: ${{ vars.CORE_REF || 'main' }}
+          path: .engine
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          persist-credentials: false
+      - name: Setup tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          bash .engine/builder/setup.sh "$RUNNER_TEMP/tools" Samsung
+      - id: stock
+        name: Download stock firmware
+        working-directory: .engine
+        run: |
+          export PATH="$RUNNER_TEMP/tools/venv/bin:$RUNNER_TEMP/tools:$PATH"
+          bash .github/scripts/download_stock.sh
+      - name: Extract Wi-Fi 7 userspace & configs from super.img
+        env:
+          STOCK: ${{ steps.stock.outputs.file }}
+        run: |
+          source ".engine/profiles/Samsung/CONFIGS/$DEVICE.conf"
+          mkdir -p "$RUNNER_TEMP/out"
+          sudo env "PATH=$RUNNER_TEMP/tools:/usr/sbin:/usr/bin:/sbin:/bin" \
+            "ROM_WORK_DIR=$RUNNER_TEMP" \
+            unshare --mount --propagation private \
+            python3 .github/scripts/extract_wifi7.py \
+            --core-root "$PWD/.engine" \
+            --zip ".engine/$STOCK" --model "$MODEL" --device "$DEVICE" \
+            --out "$RUNNER_TEMP/out/${DEVICE}-wifi7.tar.gz" \
+            --delete-stock-after-extract
+      - name: Upload Wi-Fi 7 bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.device || 'e3q' }}-wifi7
+          path: ${{ runner.temp }}/out/${{ inputs.device || 'e3q' }}-wifi7.tar.gz
+          retention-days: 7
