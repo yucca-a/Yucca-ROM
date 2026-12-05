@@ -50,9 +50,6 @@ on:
       rom_url:
         description: 单机型 OTA 链接（留空自动获取）
         type: string
-      super_device_size:
-        description: 单机型 super 容量（字节，留空读设备配置）
-        type: string
 permissions:
   contents: read
 env:
