@@ -1,18 +1,18 @@
 # Yucca ROM
 
-个人定制 ROM 的成品发布仓库。Actions 在本仓库运行，构建引擎、机型配置和适配资源在私有 `Yucca-ROM-Core` 中维护。
+个人维护的定制 ROM 成品发布仓库，面向小米、红米与三星旗舰机型，成品统一发布在 [Releases](https://github.com/yucca-a/Yucca-ROM/releases)。
 
 ## 支持机型
 
-| Actions 入口 | 支持机型 | 成品 |
+| 品牌 | 支持机型 | 成品形态 |
 | --- | --- | --- |
-| [小米 ROM](https://github.com/yucca-a/Yucca-ROM/actions/workflows/xiaomi.yml) | Xiaomi 17 / 15 / 14 系列及列表中的 T 系列机型 | Recovery / Fastbootd 两用包 |
-| [红米 ROM](https://github.com/yucca-a/Yucca-ROM/actions/workflows/redmi.yml) | REDMI K90 / K80 / Turbo 5 / Turbo 4 系列 | Recovery / Fastbootd 两用包 |
-| [三星 ROM](https://github.com/yucca-a/Yucca-ROM/actions/workflows/samsung.yml) | Galaxy S23 / S24 / S25 系列；国行移植与定制 Recovery 需对应机型适配 | Recovery / Fastbootd / Odin 统一包 |
+| 小米 | Xiaomi 17 / 15 / 14 系列（含对应 T 系列机型） | Recovery / Fastbootd 两用包 |
+| 红米 | REDMI K90 / K80 / Turbo 5 / Turbo 4 系列 | Recovery / Fastbootd 两用包 |
+| 三星 | Galaxy S23 / S24 / S25 系列（S23 系列含国行本地化适配与定制 Recovery） | Recovery / Fastbootd / Odin 统一包 |
 
 ## Yucca 高级设置（三星）
 
-三星 ROM 支持可选注入 **Yucca 设置**（默认隐藏桌面图标，在「设置 → 关于手机 → 软件信息」连续点击 7 次「内核版本」即可开启）。绝大多数开关**即时生效、无需重启**：
+三星 ROM 内置 **Yucca 设置**（默认隐藏桌面图标，在「设置 → 关于手机 → 软件信息」连续点击 7 次「内核版本」即可开启）。绝大多数开关**即时生效、无需重启**：
 
 - **全生态跨平台互传**：原生快速分享界面直连 **Apple 隔空投送（AirDrop）** 与 **国产互传联盟（小米 / OPPO / vivo / 荣耀）** 双向收发，同屏发现无需第三方工具，并锁定国际版快速分享通道避免被覆盖。
 - **NFC 门禁卡与快捷工具**：内置增强型 NFC 模拟卡管理（支持卡面自定义、置顶排序、快捷面板开关与读卡器校验），兼顾日常门禁模拟体验。
@@ -40,23 +40,11 @@
 </table>
 </details>
 
-## 使用方式
+## 获取方式
 
-1. 打开对应 Actions，点击 **Run workflow**，选择机型和选项。
-2. 「加密Data」勾选为加密版，取消勾选为解密版；每次只构建所选版本，同版本重新构建会自动原地覆盖已有 Release 资产。
-3. 完成后在 [Releases](https://github.com/yucca-a/Yucca-ROM/releases) 下载对应成品。分卷包请同时下载逐卷校验与合并脚本。
+前往 [Releases](https://github.com/yucca-a/Yucca-ROM/releases) 按机型选择对应版本的「加密Data」或「解密Data」刷机包，具体解压与刷入步骤见各机型发布页说明。
 
-支持 Official / Ext4 / F2FS 格式选项；精简、APK 注入、KernelSU 与 Yucca 设置按需选择。
-
-## 维护配置
-
-- Secret `CORE_READ_TOKEN`：读取私有核心仓库及其 Release 资源。
-- Secret `SAMSUNG_OTA_PRIVATE_KEY`：三星 Recovery 安装包签名。
-- 变量 `CORE_REF`：固定核心仓库提交。
-
-Fork 不会继承私有源码或读取凭据。公开日志只显示构建状态，失败诊断加密保存。
-
-> 仅适用于已解锁 Bootloader 的设备。刷机有风险，请备份重要数据。
+> 仅适用于已解锁 Bootloader 的设备。刷机有风险，请提前备份重要数据。
 
 ## License
 
