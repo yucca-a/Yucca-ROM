@@ -40,8 +40,8 @@ on:
         description: 修补 KernelSU (LKM)
         type: boolean
         default: true
-      s23_port:
-        description: S23 系列国行移植与定制 Recovery（需已审核的机型适配）
+      cn_port:
+        description: 国行特性移植（含 S23 定制 Recovery；S24/S25 保留官方 Recovery）
         type: boolean
         default: true
       yucca_settings:
