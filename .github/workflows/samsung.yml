@@ -41,7 +41,7 @@ on:
         type: boolean
         default: true
       cn_port:
-        description: 国行特性移植（含 S23 定制 Recovery；S24/S25 保留官方 Recovery）
+        description: 国行特性移植与定制 Recovery（含 Root ADB / fastbootd / USB 自动重连 / Install ROM）
         type: boolean
         default: true
       yucca_settings:
