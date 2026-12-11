@@ -1,5 +1,5 @@
 name: 红米 ROM
-run-name: 红米 · ${{ inputs.device }} · ${{ inputs.channel }} · ${{ inputs.keep_encryption && '加密Data' || '解密Data' }}
+run-name: 红米 · ${{ inputs.device }} · ${{ inputs.channel }} · ${{ inputs.encryption }}
 on:
   workflow_dispatch:
     inputs:
@@ -35,10 +35,14 @@ on:
         description: 精简应用
         type: boolean
         default: true
-      keep_encryption:
-        description: 加密Data
-        type: boolean
-        default: true
+      encryption:
+        description: Data 分区加密模式
+        type: choice
+        default: 加密 + 解密（双包）
+        options:
+          - 加密 + 解密（双包）
+          - 仅加密 Data
+          - 仅解密 Data
       patch_ksu:
         description: 修补 KernelSU (LKM)
         type: boolean
@@ -61,6 +65,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       devices: ${{ steps.select.outputs.devices }}
+      variants: ${{ steps.select.outputs.variants }}
       kernel_repo: ${{ steps.select.outputs.kernel_repo }}
       kernel_tag: ${{ steps.select.outputs.kernel_tag }}
     steps:
@@ -92,11 +97,13 @@ jobs:
       fail-fast: false
       matrix:
         device: ${{ fromJSON(needs.select.outputs.devices) }}
-    name: 构建 ${{ matrix.device }}
+        variant: ${{ fromJSON(needs.select.outputs.variants) }}
+    name: 构建 ${{ matrix.device }} (${{ matrix.variant == 'encrypted' && '加密' || '解密' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
       DEVICE: ${{ matrix.device }}
+      ENCRYPTION_VARIANT: ${{ matrix.variant }}
       KERNEL_REPO: ${{ needs.select.outputs.kernel_repo }}
       KERNEL_TAG: ${{ needs.select.outputs.kernel_tag }}
       GH_TOKEN: ${{ github.token }}
@@ -132,7 +139,7 @@ jobs:
         run: python3 .engine/ci/runner.py stage
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: rom-${{ matrix.device }}
+          name: rom-${{ matrix.device }}-${{ matrix.variant }}
           path: |
             ${{ runner.temp }}/rom-release/*.zip
             ${{ runner.temp }}/rom-release/build.json
@@ -146,7 +153,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: failure()
         with:
-          name: diagnostics-${{ github.job }}-${{ matrix.device }}
+          name: diagnostics-${{ github.job }}-${{ matrix.device }}-${{ matrix.variant }}
           path: ${{ runner.temp }}/encrypted-diagnostics/*.p7m
           if-no-files-found: ignore
           retention-days: 1
@@ -172,10 +179,17 @@ jobs:
       - id: staged
         name: 检查成品
         run: |
-          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f "name=rom-$DEVICE" --jq .total_count)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
+          enc=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f "name=rom-$DEVICE-encrypted" --jq .total_count)
+          dec=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f "name=rom-$DEVICE-decrypted" --jq .total_count)
+          echo "encrypted=$enc" >> "$GITHUB_OUTPUT"
+          echo "decrypted=$dec" >> "$GITHUB_OUTPUT"
+          if [ "$enc" != "0" ] || [ "$dec" != "0" ]; then
+            echo "any=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=0" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        if: steps.staged.outputs.count != '0'
+        if: steps.staged.outputs.any != '0'
         with:
           repository: yucca-a/Yucca-ROM-Core
           ref: ${{ vars.CORE_REF }}
@@ -183,13 +197,25 @@ jobs:
           token: ${{ secrets.CORE_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: steps.staged.outputs.count != '0'
+        if: steps.staged.outputs.encrypted != '0'
         with:
-          name: rom-${{ matrix.device }}
+          name: rom-${{ matrix.device }}-encrypted
           path: ${{ runner.temp }}/rom-release
-      - name: 发布到 Releases
-        if: steps.staged.outputs.count != '0'
-        run: python3 .engine/ci/runner.py publish
+      - name: 发布加密包到 Releases
+        if: steps.staged.outputs.encrypted != '0'
+        run: |
+          python3 .engine/ci/runner.py publish
+          rm -rf "${{ runner.temp }}/rom-release"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.staged.outputs.decrypted != '0'
+        with:
+          name: rom-${{ matrix.device }}-decrypted
+          path: ${{ runner.temp }}/rom-release
+      - name: 发布解密包到 Releases
+        if: steps.staged.outputs.decrypted != '0'
+        run: |
+          python3 .engine/ci/runner.py publish
+          rm -rf "${{ runner.temp }}/rom-release"
       - name: 加密诊断
         if: failure()
         run: python3 .engine/ci/runner.py diagnostics
