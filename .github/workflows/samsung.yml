@@ -1,5 +1,5 @@
 name: 三星 ROM
-run-name: 三星 · ${{ inputs.target }} · ${{ inputs.encryption }}
+run-name: 三星 · ${{ inputs.target }} · ${{ inputs.encryption }} · 监管机去KME专用
 on:
   workflow_dispatch:
     inputs:
@@ -57,6 +57,7 @@ permissions:
 env:
   FAMILY: samsung
   BUILD_INPUTS: ${{ toJSON(inputs) }}
+  REMOVE_KME_SMDMS: 'true'
 jobs:
   select:
     if: github.repository == 'yucca-a/Yucca-ROM'
@@ -70,7 +71,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: yucca-a/Yucca-ROM-Core
-          ref: ${{ vars.CORE_REF }}
+          ref: s25u-nokme
           path: .engine
           token: ${{ secrets.CORE_READ_TOKEN }}
           persist-credentials: false
@@ -118,7 +119,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: yucca-a/Yucca-ROM-Core
-          ref: ${{ vars.CORE_REF }}
+          ref: s25u-nokme
           path: .engine
           token: ${{ secrets.CORE_READ_TOKEN }}
           persist-credentials: false
@@ -164,7 +165,7 @@ jobs:
         device: ${{ fromJSON(needs.select.outputs.devices) }}
     name: 发布 ${{ matrix.device }}
     concurrency:
-      group: rom-release-${{ matrix.device }}
+      group: rom-release-${{ matrix.device }}-nokme
       queue: max
     runs-on: ubuntu-24.04
     permissions:
@@ -190,7 +191,7 @@ jobs:
         if: steps.staged.outputs.any != '0'
         with:
           repository: yucca-a/Yucca-ROM-Core
-          ref: ${{ vars.CORE_REF }}
+          ref: s25u-nokme
           path: .engine
           token: ${{ secrets.CORE_READ_TOKEN }}
           persist-credentials: false
