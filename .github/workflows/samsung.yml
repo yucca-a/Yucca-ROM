@@ -1,5 +1,5 @@
 name: 三星 ROM
-run-name: 三星 · ${{ inputs.target }} · ${{ inputs.firmware_region }} · ${{ inputs.encryption }}
+run-name: 三星 · ${{ inputs.target }} · ${{ inputs.encryption }}
 on:
   workflow_dispatch:
     inputs:
@@ -19,14 +19,6 @@ on:
           - s25/pa1q
           - s25/pa2q
           - s25/pa3q
-      firmware_region:
-        description: 固件地区（韩/欧版仅支持高通骁龙机型：S23 全系、S24 Ultra、S25 全系）
-        type: choice
-        default: 港版 (TGY)
-        options:
-          - 港版 (TGY)
-          - 韩版 (KOO)
-          - 欧版 (EUX)
       system_format:
         description: system、product、vendor 的格式（Official 跟随官方）
         type: choice
