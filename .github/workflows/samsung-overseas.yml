@@ -23,6 +23,7 @@ on:
           - s25/pa1q
           - s25/pa2q
           - s25/pa3q
+          - fold6/q6q
       system_format:
         description: system、product、vendor 的格式（Official 跟随官方）
         type: choice
