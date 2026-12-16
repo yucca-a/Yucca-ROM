@@ -31,11 +31,11 @@ on:
       encryption:
         description: Data 分区加密模式
         type: choice
-        default: 加密 + 解密（双包）
+        default: 仅解密 Data
         options:
-          - 加密 + 解密（双包）
-          - 仅加密 Data
           - 仅解密 Data
+          - 仅加密 Data
+          - 加密 + 解密（双包）
       inject_apks:
         description: 注入预置 APK
         type: boolean
