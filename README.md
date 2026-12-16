@@ -8,7 +8,15 @@
 | --- | --- | --- |
 | 小米 | Xiaomi 17 / 15 / 14 系列（含对应 T 系列机型） | Recovery / Fastbootd 两用包 |
 | 红米 | REDMI K90 / K80 / Turbo 5 / Turbo 4 系列 | Recovery / Fastbootd 两用包 |
-| 三星 | Galaxy S23 / S24 / S25 系列（S23 系列含国行本地化适配与定制 Recovery） | Recovery / Fastbootd / Odin 统一包 |
+| 三星 | Galaxy S23 / S24 / S25 系列（港版 / 韩版 / 欧版）、Galaxy Z Fold6（欧版） | Recovery / Fastbootd / Odin 统一包 |
+
+## 核心特性（开箱内置）
+
+- **内置 KernelSU 默认激活**：默认集成 KernelSU 与管理器，开机即获完整 Root 环境，无需手动修补或二次刷入。
+- **彻底去除 Google FRP 锁**：底层解除重置后谷歌账号验证锁，刷机或双清前无需担心忘记退出 Google 账号导致无法进入系统或禁止安装应用。
+- **去除企业监管与深度精简**：默认移除 KME / 企业远程监管组件及系统预装臃肿应用与广告服务，开机更纯净省电。
+- **全系真 One UI 9.0 国行本地化（三星）**：支持港版 / 韩版 / 欧版直刷国行本地化特性（智能管理器、国行拨号与信息、通话录音、节假日日历、国行三星键盘与搜狗词库、乐播投屏、游戏助推器等），并配套定制 Recovery。
+- **实用工具预装可卸载**：默认预置常用工具（Via、CyIME、FlClash 等），均可像普通应用一样随时自由卸载。
 
 ## Yucca 高级设置（三星）
 
