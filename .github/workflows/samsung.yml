@@ -39,7 +39,7 @@ on:
       inject_apks:
         description: 注入预置 APK
         type: boolean
-        default: false
+        default: true
       patch_ksu:
         description: 修补 KernelSU (LKM)
         type: boolean
@@ -51,7 +51,7 @@ on:
       yucca_settings:
         description: 注入 YuccaSettings
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
 env:

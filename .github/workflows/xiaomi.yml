@@ -58,7 +58,7 @@ on:
       inject_apks:
         description: 注入预置 APK
         type: boolean
-        default: false
+        default: true
       rom_url:
         description: 单机型 OTA 链接（留空自动获取）
         type: string
