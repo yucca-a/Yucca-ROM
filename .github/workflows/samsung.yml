@@ -45,13 +45,25 @@ on:
         type: boolean
         default: true
       cn_port:
-        description: 国行特性移植与定制 Recovery（含 Root ADB / fastbootd / USB 自动重连 / Install ROM）
+        description: 国行特性移植（OMC / 区域应用 / 搜狗输入法等）
         type: boolean
         default: true
       yucca_settings:
         description: 注入 YuccaSettings
         type: boolean
         default: true
+      recovery:
+        description: Recovery 模式（默认原厂，可选 TWRP 或旧定制 REC）
+        type: choice
+        default: 原厂 Stock
+        options:
+          - 原厂 Stock
+          - 注入 TWRP
+          - 定制 Lineage Recovery
+      twrp_url:
+        description: 自定义 TWRP 镜像链接（可选，.img 或 .tar，仅单机型且选「注入 TWRP」时生效）
+        type: string
+        default: ''
 permissions:
   contents: read
 env:
