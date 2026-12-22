@@ -1,5 +1,5 @@
 name: 三星外版 ROM（韩版 / 欧版）
-run-name: 三星外版 · ${{ inputs.firmware_region }} · ${{ inputs.target }} · ${{ inputs.encryption }}
+run-name: 三星外版 · ${{ inputs.firmware_region }} · ${{ inputs.target }} · 解密Data
 on:
   workflow_dispatch:
     inputs:
@@ -33,14 +33,6 @@ on:
         description: 精简应用
         type: boolean
         default: true
-      encryption:
-        description: Data 分区加密模式
-        type: choice
-        default: 仅解密 Data
-        options:
-          - 仅解密 Data
-          - 仅加密 Data
-          - 加密 + 解密（双包）
       inject_apks:
         description: 注入预置 APK
         type: boolean

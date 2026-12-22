@@ -1,5 +1,5 @@
 name: 三星 Recovery
-run-name: 三星 Recovery · ${{ inputs.target }} · ${{ inputs.keep_encryption && '加密Data' || '解密Data' }}
+run-name: 三星 Recovery · ${{ inputs.target }} · 解密Data
 on:
   workflow_dispatch:
     inputs:
@@ -17,10 +17,6 @@ on:
           - s25/pa1q
           - s25
           - s23/dm3q
-      keep_encryption:
-        description: 加密Data（与当前系统保持一致，避免无故格机）
-        type: boolean
-        default: true
       rom_url:
         description: 可选：自定义官方底包链接（留空自动获取最新 TGY）
         type: string
