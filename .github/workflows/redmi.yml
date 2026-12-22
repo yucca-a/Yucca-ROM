@@ -61,7 +61,7 @@ env:
   BUILD_INPUTS: ${{ toJSON(inputs) }}
 jobs:
   select:
-    if: github.repository == 'yucca-a/Yucca-ROM'
+    if: github.repository == 'yucca-a/MeridianOS'
     runs-on: ubuntu-24.04
     outputs:
       devices: ${{ steps.select.outputs.devices }}

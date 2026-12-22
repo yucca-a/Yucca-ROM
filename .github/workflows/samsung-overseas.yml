@@ -58,13 +58,13 @@ on:
         type: boolean
         default: true
       recovery:
-        description: Recovery 模式（默认原厂，可选 TWRP 或旧定制 REC）
+        description: Recovery 模式（默认原厂，可选 Meridian Recovery 或 TWRP）
         type: choice
         default: 原厂 Stock
         options:
           - 原厂 Stock
+          - 注入 Meridian Recovery
           - 注入 TWRP
-          - 定制 Lineage Recovery
 permissions:
   contents: read
 env:
@@ -72,7 +72,7 @@ env:
   BUILD_INPUTS: ${{ toJSON(inputs) }}
 jobs:
   select:
-    if: github.repository == 'yucca-a/Yucca-ROM'
+    if: github.repository == 'yucca-a/MeridianOS'
     runs-on: ubuntu-24.04
     outputs:
       devices: ${{ steps.select.outputs.devices }}

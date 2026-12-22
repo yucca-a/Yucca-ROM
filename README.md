@@ -1,6 +1,6 @@
-# Yucca ROM
+# Meridian OS
 
-个人维护的定制 ROM 成品发布仓库，面向小米、红米与三星旗舰机型，成品统一发布在 [Releases](https://github.com/yucca-a/Yucca-ROM/releases)。
+个人维护的定制 ROM 成品发布仓库（原 Yucca ROM），面向小米、红米与三星旗舰机型，成品统一发布在 [Releases](https://github.com/yucca-a/MeridianOS/releases)。
 
 ## 支持机型
 
@@ -15,7 +15,7 @@
 - **内置 KernelSU 默认激活**：默认集成 KernelSU 与管理器，开机即获完整 Root 环境，无需手动修补或二次刷入。
 - **彻底去除 Google FRP 锁**：底层解除重置后谷歌账号验证锁，刷机或双清前无需担心忘记退出 Google 账号导致无法进入系统或禁止安装应用。
 - **去除企业监管与深度精简**：默认移除 KME / 企业远程监管组件及系统预装臃肿应用与广告服务，开机更纯净省电。
-- **全系真 One UI 9.0 国行本地化（三星）**：支持港版 / 韩版 / 欧版直刷国行本地化特性（智能管理器、国行拨号与信息、通话录音、节假日日历、国行三星键盘与搜狗词库、乐播投屏、游戏助推器等），并配套定制 Recovery。
+- **全系真 One UI 9.0 国行本地化（三星）**：支持港版 / 韩版 / 欧版直刷国行本地化特性（智能管理器、国行拨号与信息、通话录音、节假日日历、国行三星键盘与搜狗词库、乐播投屏、游戏助推器等），并配套自研原生 Rust Recovery —— [Meridian Recovery](https://github.com/yucca-a/Meridian)。
 - **实用工具预装可卸载**：默认预置常用工具（Via、CyIME、FlClash 等），均可像普通应用一样随时自由卸载。
 
 ## Yucca 高级设置（三星）
@@ -50,7 +50,7 @@
 
 ## 获取方式
 
-前往 [Releases](https://github.com/yucca-a/Yucca-ROM/releases) 按机型选择对应版本的「加密Data」或「解密Data」刷机包，具体解压与刷入步骤见各机型发布页说明。
+前往 [Releases](https://github.com/yucca-a/MeridianOS/releases) 按机型选择对应版本的「加密Data」或「解密Data」刷机包，具体解压与刷入步骤见各机型发布页说明。
 
 > **刷机注意事项**
 > - 仅适用于已解锁 Bootloader 的设备。刷机有风险，请提前备份重要数据。
