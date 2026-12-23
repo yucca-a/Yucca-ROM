@@ -41,7 +41,7 @@ on:
         type: boolean
         default: true
       yucca_settings:
-        description: 注入 YuccaSettings
+        description: 注入 YuccaSettings-Samsung
         type: boolean
         default: true
       recovery:
