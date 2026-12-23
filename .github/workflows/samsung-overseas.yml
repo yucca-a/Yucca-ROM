@@ -50,12 +50,12 @@ on:
         type: boolean
         default: true
       recovery:
-        description: Recovery 模式（默认原厂，可选 Meridian Recovery 或 TWRP）
+        description: Recovery 模式（默认 Meridian Recovery，可选原厂或 TWRP）
         type: choice
-        default: 原厂 Stock
+        default: 注入 Meridian Recovery
         options:
-          - 原厂 Stock
           - 注入 Meridian Recovery
+          - 原厂 Stock
           - 注入 TWRP
 permissions:
   contents: read
