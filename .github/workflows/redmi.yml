@@ -51,6 +51,13 @@ on:
         description: 注入预置 APK
         type: boolean
         default: true
+      recovery:
+        description: Recovery 模式（默认 Meridian Recovery，可选原厂）
+        type: choice
+        default: 注入 Meridian Recovery
+        options:
+          - 注入 Meridian Recovery
+          - 原厂 Stock
       rom_url:
         description: 单机型 OTA 链接（留空自动获取）
         type: string
