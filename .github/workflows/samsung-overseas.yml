@@ -108,7 +108,7 @@ jobs:
       contents: write
       actions: read
     concurrency:
-      group: rom-release-${{ matrix.device }}
+      group: rom-release-${{ matrix.device }}-${{ inputs.firmware_region }}
       cancel-in-progress: false
     env:
       DEVICE: ${{ matrix.device }}

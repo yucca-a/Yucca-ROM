@@ -103,7 +103,7 @@ jobs:
       contents: write
       actions: read
     concurrency:
-      group: rom-release-${{ matrix.device }}
+      group: rom-release-${{ matrix.device }}-TGY
       cancel-in-progress: false
     env:
       DEVICE: ${{ matrix.device }}
