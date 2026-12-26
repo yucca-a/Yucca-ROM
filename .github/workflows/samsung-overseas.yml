@@ -57,6 +57,18 @@ on:
           - 注入 Meridian Recovery
           - 原厂 Stock
           - 注入 TWRP
+      bl_mode:
+        description: BL 打包策略（默认不打包 BL，附独立安全 BIT 底座包）
+        type: choice
+        default: 不打包 BL（推荐，保留原机 BL + 独立 BL 底座包）
+        options:
+          - 不打包 BL（推荐，保留原机 BL + 独立 BL 底座包）
+          - 同安全 BIT 合包（含 BL，不升 BIT）
+          - 最新 BL 合包（允许升 BIT，不可 Odin 回退）
+      target_pda:
+        description: 单机型指定 PDA 版本号（留空自动获取最新）
+        type: string
+        default: ''
 permissions:
   contents: read
 env:
