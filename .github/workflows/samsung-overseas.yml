@@ -58,12 +58,12 @@ on:
           - 原厂 Stock
           - 注入 TWRP
       bl_mode:
-        description: BL 打包策略（默认安全 BIT 完整合包，不升 BIT 且保留解锁 ABL）
+        description: BL 打包策略（默认完整合包，兼容老用户并保留 One UI 7 可解锁 ABL）
         type: choice
-        default: 同安全 BIT 合包（推荐，含安全 BIT BL + 保留解锁 ABL）
+        default: 完整合包（推荐，含最新 BL + One UI 7 可解锁 ABL）
         options:
-          - 同安全 BIT 合包（推荐，含安全 BIT BL + 保留解锁 ABL）
-          - 不打包 BL（纯 ROM + 独立安全 BIT BL 底座包）
+          - 完整合包（推荐，含最新 BL + One UI 7 可解锁 ABL）
+          - 不打包 BL（纯 ROM + 独立最新 BL 底座包）
       target_pda:
         description: 单机型指定 PDA 版本号（留空自动获取最新）
         type: string
