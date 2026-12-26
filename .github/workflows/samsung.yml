@@ -19,11 +19,6 @@ on:
           - s25/pa1q
           - s25/pa2q
           - s25/pa3q
-      system_format:
-        description: system、product、vendor 的格式（Official 跟随官方）
-        type: choice
-        default: Official
-        options: [Official, Ext4, F2FS]
       debloat:
         description: 精简应用
         type: boolean

@@ -34,11 +34,6 @@ on:
         description: 固件渠道
         type: choice
         options: [stable, beta]
-      system_format:
-        description: system、product、system_ext 的格式（Official 跟随官方）
-        type: choice
-        default: Official
-        options: [Official, Ext4, F2FS]
       debloat:
         description: 精简应用
         type: boolean
