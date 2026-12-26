@@ -64,7 +64,6 @@ on:
         options:
           - 同安全 BIT 合包（推荐，含安全 BIT BL + 保留解锁 ABL）
           - 不打包 BL（纯 ROM + 独立安全 BIT BL 底座包）
-          - 最新 BL 合包（允许升 BIT，高 BIT 无法保留解锁 ABL，慎用）
       target_pda:
         description: 单机型指定 PDA 版本号（留空自动获取最新）
         type: string
